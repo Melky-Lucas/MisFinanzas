@@ -27,7 +27,7 @@ export const routes: Routes = [
       {
         path: 'resumen',
         loadComponent: () =>
-          import('./components/home/home-component').then((m) => m.HomeComponent),
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
         title: 'Resumen mensual | Mis Finanzas',
       },
       {
@@ -45,6 +45,12 @@ export const routes: Routes = [
             (m) => m.CategoriesComponent
           ),
         title: 'Categorías | Mis Finanzas',
+      },
+      {
+        path: 'presupuestos',
+        loadComponent: () =>
+          import('./features/budgets/budgets.component').then((m) => m.BudgetsComponent),
+        title: 'Presupuestos | Mis Finanzas',
       },
     ],
   },

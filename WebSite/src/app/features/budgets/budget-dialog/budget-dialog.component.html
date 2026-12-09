@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>Establecer presupuesto mensual</h2>
+
+<mat-dialog-content>
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="form" class="dialog-form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Categoría de gasto</mat-label>
+      <mat-select formControlName="category_id">
+        @for (category of data.categories; track category.id) {
+          <mat-option [value]="category.id">{{ category.name }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.category_id.hasError('required') && form.controls.category_id.touched) {
+        <mat-error>Selecciona una categoría.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Mes (Período)</mat-label>
+      <input matInput type="month" formControlName="period" />
+      @if (form.controls.period.hasError('required') && form.controls.period.touched) {
+        <mat-error>El período es obligatorio.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Límite mensual (RD$)</mat-label>
+      <input
+        matInput
+        type="number"
+        step="0.01"
+        min="0.01"
+        formControlName="limit_amount"
+        placeholder="0.00"
+      />
+      @if (form.controls.limit_amount.hasError('required') && form.controls.limit_amount.touched) {
+        <mat-error>El monto límite es obligatorio.</mat-error>
+      } @else if (form.controls.limit_amount.hasError('min') && form.controls.limit_amount.touched) {
+        <mat-error>El límite debe ser mayor que cero.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+  <button mat-flat-button type="button" (click)="save()" [disabled]="saving()">
+    {{ saving() ? 'Guardando...' : 'Guardar' }}
+  </button>
+</mat-dialog-actions>
