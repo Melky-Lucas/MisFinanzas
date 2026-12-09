@@ -1,0 +1,104 @@
+<section>
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Movimientos</h1>
+      <p class="page-subtitle">Registra y controla tus ingresos y gastos en pesos dominicanos (RD$)</p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="openCreateTransaction('income')">
+        <mat-icon>add_circle_outline</mat-icon>
+        <span>Registrar ingreso</span>
+      </button>
+      <button mat-flat-button type="button" (click)="openCreateTransaction('expense')">
+        <mat-icon>remove_circle_outline</mat-icon>
+        <span>Registrar gasto</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="summary-strip">
+    <mat-card class="summary-tile card-surface">
+      <span class="tile-label">Ingresos</span>
+      <strong class="tile-value text-income">
+        {{ formatDOP(transactionService.totalIncome()) }}
+      </strong>
+    </mat-card>
+    <mat-card class="summary-tile card-surface">
+      <span class="tile-label">Gastos</span>
+      <strong class="tile-value text-expense">
+        {{ formatDOP(transactionService.totalExpense()) }}
+      </strong>
+    </mat-card>
+    <mat-card class="summary-tile card-surface">
+      <span class="tile-label">Saldo neto</span>
+      <strong
+        class="tile-value"
+        [class.text-income]="transactionService.balance() >= 0"
+        [class.text-expense]="transactionService.balance() < 0"
+      >
+        {{ formatDOP(transactionService.balance()) }}
+      </strong>
+    </mat-card>
+  </div>
+
+  @if (transactionService.error()) {
+    <div class="error-banner" role="alert">{{ transactionService.error() }}</div>
+  }
+
+  <mat-card class="card-surface list-card">
+    @if (transactionService.loading()) {
+      <div class="loading-box">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span>Cargando movimientos...</span>
+      </div>
+    } @else if (transactionService.transactions().length === 0) {
+      <div class="empty-state">
+        <p>Aún no tienes movimientos registrados. Comienza agregando tu primer gasto.</p>
+      </div>
+    } @else {
+      <div class="tx-list">
+        @for (tx of transactionService.transactions(); track tx.id) {
+          <article class="tx-row">
+            <div class="tx-main">
+              <div class="tx-title">
+                <span class="tx-category">{{ tx.category?.name ?? 'Sin categoría' }}</span>
+                <span class="tx-type-badge" [class.income]="tx.type === 'income'" [class.expense]="tx.type === 'expense'">
+                  {{ tx.type === 'income' ? 'Ingreso' : 'Gasto' }}
+                </span>
+              </div>
+              <div class="tx-meta">
+                <span>{{ tx.transaction_date }}</span>
+                @if (tx.description) {
+                  <span>• {{ tx.description }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="tx-right">
+              <strong [class.text-income]="tx.type === 'income'" [class.text-expense]="tx.type === 'expense'">
+                {{ tx.type === 'income' ? '+' : '-' }}{{ formatDOP(tx.amount) }}
+              </strong>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="openEditTransaction(tx)"
+                aria-label="Editar movimiento"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="confirmDeleteTransaction(tx)"
+                aria-label="Eliminar movimiento"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </mat-card>
+</section>
