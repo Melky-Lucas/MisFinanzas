@@ -38,6 +38,14 @@ export const routes: Routes = [
           ),
         title: 'Movimientos | Mis Finanzas',
       },
+      {
+        path: 'categorias',
+        loadComponent: () =>
+          import('./features/categories/categories.component').then(
+            (m) => m.CategoriesComponent
+          ),
+        title: 'Categorías | Mis Finanzas',
+      },
     ],
   },
   { path: '**', redirectTo: 'login' },

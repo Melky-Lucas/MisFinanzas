@@ -1,0 +1,94 @@
+<section>
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Categorías</h1>
+      <p class="page-subtitle">Organiza tus ingresos y gastos con categorías personalizadas</p>
+    </div>
+
+    <button mat-flat-button type="button" (click)="openCreateCategory()">
+      <mat-icon>add</mat-icon>
+      <span>Nueva categoría</span>
+    </button>
+  </header>
+
+  @if (categoryService.error()) {
+    <div class="error-banner" role="alert">{{ categoryService.error() }}</div>
+  }
+
+  @if (categoryService.loading()) {
+    <mat-card class="card-surface loading-box">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span>Cargando categorías...</span>
+    </mat-card>
+  } @else {
+    <div class="categories-grid">
+      <mat-card class="card-surface group-card">
+        <h2 class="group-title text-expense">Categorías de gastos</h2>
+
+        @if (categoryService.expenseCategories().length === 0) {
+          <p class="empty-state">No hay categorías de gastos.</p>
+        } @else {
+          <div class="cat-list">
+            @for (category of categoryService.expenseCategories(); track category.id) {
+              <div class="cat-row">
+                <span class="cat-name">{{ category.name }}</span>
+                <div class="cat-actions">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    (click)="openEditCategory(category)"
+                    [attr.aria-label]="'Editar categoría ' + category.name"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    (click)="confirmDeleteCategory(category)"
+                    [attr.aria-label]="'Eliminar categoría ' + category.name"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="card-surface group-card">
+        <h2 class="group-title text-income">Categorías de ingresos</h2>
+
+        @if (categoryService.incomeCategories().length === 0) {
+          <p class="empty-state">No hay categorías de ingresos.</p>
+        } @else {
+          <div class="cat-list">
+            @for (category of categoryService.incomeCategories(); track category.id) {
+              <div class="cat-row">
+                <span class="cat-name">{{ category.name }}</span>
+                <div class="cat-actions">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    (click)="openEditCategory(category)"
+                    [attr.aria-label]="'Editar categoría ' + category.name"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    (click)="confirmDeleteCategory(category)"
+                    [attr.aria-label]="'Eliminar categoría ' + category.name"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </mat-card>
+    </div>
+  }
+</section>
