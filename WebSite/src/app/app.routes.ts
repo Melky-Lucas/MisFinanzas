@@ -46,6 +46,12 @@ export const routes: Routes = [
           ),
         title: 'Categorías | Mis Finanzas',
       },
+      {
+        path: 'presupuestos',
+        loadComponent: () =>
+          import('./features/budgets/budgets.component').then((m) => m.BudgetsComponent),
+        title: 'Presupuestos | Mis Finanzas',
+      },
     ],
   },
   { path: '**', redirectTo: 'login' },
