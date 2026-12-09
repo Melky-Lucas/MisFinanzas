@@ -9,6 +9,7 @@
   border-right: 1px solid var(--app-border);
   display: flex;
   flex-direction: column;
+  border-radius: 0;
 }
 
 .brand-header {
@@ -17,27 +18,19 @@
   gap: 0.75rem;
   padding: 1.25rem 1rem 1rem;
   border-bottom: 1px solid var(--app-border);
+  height: 64px;
 }
 
 .brand-icon {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background-color: var(--app-accent);
-  color: #ffffff;
 }
 
 .brand-title {
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--app-text-primary);
-}
-
-.brand-subtitle {
-  font-size: 0.78rem;
-  color: var(--app-text-secondary);
 }
 
 .nav-list {
