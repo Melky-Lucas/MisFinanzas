@@ -6,7 +6,11 @@
     </div>
 
     <div class="header-actions">
-      <button mat-flat-button type="button" (click)="openCreateExpense()">
+      <button mat-stroked-button type="button" (click)="openCreateTransaction('income')">
+        <mat-icon>add_circle_outline</mat-icon>
+        <span>Registrar ingreso</span>
+      </button>
+      <button mat-flat-button type="button" (click)="openCreateTransaction('expense')">
         <mat-icon>remove_circle_outline</mat-icon>
         <span>Registrar gasto</span>
       </button>

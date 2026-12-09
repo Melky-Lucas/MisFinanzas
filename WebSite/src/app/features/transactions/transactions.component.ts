@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Transaction, TransactionType } from '../../core/models/finance.models';
 import { CategoryService } from '../../core/services/category.service';
 import { TransactionService } from '../../core/services/transaction.service';
 import { formatDOP } from '../../core/utils/formatters';
@@ -31,17 +32,18 @@ export class TransactionsComponent implements OnInit {
     ]);
   }
 
-  openCreateExpense(): void {
+  openCreateTransaction(type: TransactionType): void {
     const ref = this.dialog.open(TransactionDialogComponent, {
       data: {
-        type: 'expense',
+        type,
         categories: this.categoryService.categories(),
       },
     });
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open('Gasto registrado correctamente.', 'Cerrar', { duration: 3000 });
+        const label = type === 'income' ? 'Ingreso' : 'Gasto';
+        this.snackBar.open(`${label} registrado correctamente.`, 'Cerrar', { duration: 3000 });
       }
     });
   }
