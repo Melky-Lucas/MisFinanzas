@@ -27,7 +27,7 @@ export const routes: Routes = [
       {
         path: 'resumen',
         loadComponent: () =>
-          import('./components/home/home-component').then((m) => m.HomeComponent),
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
         title: 'Resumen mensual | Mis Finanzas',
       },
       {
