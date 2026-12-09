@@ -1,0 +1,150 @@
+<section>
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Movimientos</h1>
+      <p class="page-subtitle">Registra, filtra y administra tus ingresos y gastos en RD$</p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="openCreateTransaction('income')">
+        <mat-icon>add_circle_outline</mat-icon>
+        <span>Registrar ingreso</span>
+      </button>
+      <button mat-flat-button type="button" (click)="openCreateTransaction('expense')">
+        <mat-icon>remove_circle_outline</mat-icon>
+        <span>Registrar gasto</span>
+      </button>
+    </div>
+  </header>
+
+  <mat-card class="card-surface filters-card">
+    <div class="filters-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Desde</mat-label>
+        <input matInput type="date" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Hasta</mat-label>
+        <input matInput type="date" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Categoría</mat-label>
+        <mat-select [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event)">
+          <mat-option value="">Todas</mat-option>
+          @for (cat of categoryService.categories(); track cat.id) {
+            <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)">
+          <mat-option value="all">Todos</mat-option>
+          <mat-option value="expense">Gastos</mat-option>
+          <mat-option value="income">Ingresos</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (hasActiveFilters()) {
+      <div class="filters-footer">
+        <button mat-button type="button" (click)="clearFilters()">
+          <mat-icon>filter_alt_off</mat-icon>
+          <span>Limpiar filtros</span>
+        </button>
+      </div>
+    }
+  </mat-card>
+
+  <div class="summary-strip">
+    <mat-card class="summary-tile card-surface">
+      <span class="tile-label">Ingresos</span>
+      <strong class="tile-value text-income">{{ formatDOP(filteredIncome()) }}</strong>
+    </mat-card>
+    <mat-card class="summary-tile card-surface">
+      <span class="tile-label">Gastos</span>
+      <strong class="tile-value text-expense">{{ formatDOP(filteredExpense()) }}</strong>
+    </mat-card>
+    <mat-card class="summary-tile card-surface">
+      <span class="tile-label">Saldo neto</span>
+      <strong
+        class="tile-value"
+        [class.text-income]="filteredBalance() >= 0"
+        [class.text-expense]="filteredBalance() < 0"
+      >
+        {{ formatDOP(filteredBalance()) }}
+      </strong>
+    </mat-card>
+  </div>
+
+  @if (transactionService.error()) {
+    <div class="error-banner" role="alert">{{ transactionService.error() }}</div>
+  }
+
+  <mat-card class="card-surface list-card">
+    @if (transactionService.loading()) {
+      <div class="loading-box">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span>Cargando movimientos...</span>
+      </div>
+    } @else if (filteredTransactions().length === 0) {
+      <div class="empty-state">
+        @if (hasActiveFilters()) {
+          <p>No se encontraron movimientos con los filtros seleccionados.</p>
+        } @else {
+          <p>Aún no tienes movimientos registrados. Comienza agregando tu primer ingreso o gasto.</p>
+        }
+      </div>
+    } @else {
+      <div class="tx-list">
+        @for (tx of filteredTransactions(); track tx.id) {
+          <article class="tx-row">
+            <div class="tx-main">
+              <div class="tx-title">
+                <span class="tx-category">{{ tx.category?.name ?? 'Sin categoría' }}</span>
+                <span
+                  class="tx-type-badge"
+                  [class.income]="tx.type === 'income'"
+                  [class.expense]="tx.type === 'expense'"
+                >
+                  {{ tx.type === 'income' ? 'Ingreso' : 'Gasto' }}
+                </span>
+              </div>
+              <div class="tx-meta">
+                <span>{{ tx.transaction_date }}</span>
+                @if (tx.description) {
+                  <span>• {{ tx.description }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="tx-right">
+              <strong [class.text-income]="tx.type === 'income'" [class.text-expense]="tx.type === 'expense'">
+                {{ tx.type === 'income' ? '+' : '-' }}{{ formatDOP(tx.amount) }}
+              </strong>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="openEditTransaction(tx)"
+                aria-label="Editar movimiento"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="confirmDeleteTransaction(tx)"
+                aria-label="Eliminar movimiento"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </mat-card>
+</section>

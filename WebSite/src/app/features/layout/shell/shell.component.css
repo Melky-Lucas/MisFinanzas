@@ -1,0 +1,123 @@
+.shell-container {
+  min-height: 100vh;
+  background-color: var(--app-bg);
+}
+
+.shell-sidenav {
+  width: 268px;
+  background-color: var(--app-surface-card);
+  border-right: 1px solid var(--app-border);
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 1rem;
+  border-bottom: 1px solid var(--app-border);
+  height: 64px;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--app-text-primary);
+}
+
+.nav-list {
+  padding: 0.5rem;
+  flex: 1;
+}
+
+.active-link {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text-primary) !important;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.sidenav-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--app-text-primary);
+}
+
+.user-info {
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-email {
+  font-size: 0.78rem;
+  color: var(--app-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logout-btn {
+  width: 100%;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.shell-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.shell-toolbar {
+  background-color: var(--app-surface-card);
+  color: var(--app-text-primary);
+  border-bottom: 1px solid var(--app-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.toolbar-title {
+  font-weight: 600;
+}
+
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.page-content {
+  padding: 1.5rem;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .page-content {
+    padding: 1rem;
+  }
+}
