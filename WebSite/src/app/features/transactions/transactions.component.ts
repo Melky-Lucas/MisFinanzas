@@ -9,6 +9,7 @@ import { Transaction, TransactionType } from '../../core/models/finance.models';
 import { CategoryService } from '../../core/services/category.service';
 import { TransactionService } from '../../core/services/transaction.service';
 import { formatDOP } from '../../core/utils/formatters';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { TransactionDialogComponent } from './transaction-dialog/transaction-dialog.component';
 
 @Component({
@@ -44,6 +45,46 @@ export class TransactionsComponent implements OnInit {
       if (saved) {
         const label = type === 'income' ? 'Ingreso' : 'Gasto';
         this.snackBar.open(`${label} registrado correctamente.`, 'Cerrar', { duration: 3000 });
+      }
+    });
+  }
+
+  openEditTransaction(transaction: Transaction): void {
+    const ref = this.dialog.open(TransactionDialogComponent, {
+      data: {
+        type: transaction.type,
+        categories: this.categoryService.categories(),
+        transaction,
+      },
+    });
+
+    ref.afterClosed().subscribe((saved) => {
+      if (saved) {
+        this.snackBar.open('Movimiento actualizado correctamente.', 'Cerrar', { duration: 3000 });
+      }
+    });
+  }
+
+  confirmDeleteTransaction(transaction: Transaction): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Eliminar movimiento',
+        message: `¿Seguro que deseas eliminar este ${
+          transaction.type === 'income' ? 'ingreso' : 'gasto'
+        } de ${formatDOP(transaction.amount)}?`,
+      },
+    });
+
+    ref.afterClosed().subscribe(async (confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+
+      const result = await this.transactionService.deleteTransaction(transaction.id);
+      if (result.error) {
+        this.snackBar.open(result.error, 'Cerrar', { duration: 4000 });
+      } else {
+        this.snackBar.open('Movimiento eliminado.', 'Cerrar', { duration: 3000 });
       }
     });
   }

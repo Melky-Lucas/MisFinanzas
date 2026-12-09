@@ -79,6 +79,22 @@
               <strong [class.text-income]="tx.type === 'income'" [class.text-expense]="tx.type === 'expense'">
                 {{ tx.type === 'income' ? '+' : '-' }}{{ formatDOP(tx.amount) }}
               </strong>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="openEditTransaction(tx)"
+                aria-label="Editar movimiento"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="confirmDeleteTransaction(tx)"
+                aria-label="Eliminar movimiento"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
             </div>
           </article>
         }
