@@ -1,0 +1,56 @@
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+
+  --app-bg: #f4f7f9;
+  --app-surface-card: #ffffff;
+  --app-surface-muted: #eef2f6;
+  --app-text-primary: #111827;
+  --app-text-secondary: #4b5563;
+  --app-border: #d1d5db;
+  --app-income: #047857;
+  --app-income-bg: #d1fae5;
+  --app-expense: #b91c1c;
+  --app-expense-bg: #fee2e2;
+  --app-warning: #b45309;
+  --app-warning-bg: #fef3c7;
+  --app-accent: #0e7490;
+}
+
+body.dark-theme {
+  color-scheme: dark;
+
+  --app-bg: #0f172a;
+  --app-surface-card: #1e293b;
+  --app-surface-muted: #334155;
+  --app-text-primary: #f8fafc;
+  --app-text-secondary: #cbd5e1;
+  --app-border: #475569;
+  --app-income: #34d399;
+  --app-income-bg: rgba(16, 185, 129, 0.18);
+  --app-expense: #f87171;
+  --app-expense-bg: rgba(239, 68, 68, 0.18);
+  --app-warning: #fbbf24;
+  --app-warning-bg: rgba(245, 158, 11, 0.2);
+  --app-accent: #22d3ee;
+}

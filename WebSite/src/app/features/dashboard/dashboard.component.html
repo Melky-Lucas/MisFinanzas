@@ -1,0 +1,141 @@
+<section>
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Resumen mensual</h1>
+      <p class="page-subtitle">
+        Situación financiera de {{ formatPeriodLabel(selectedPeriod()) }}
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <mat-form-field appearance="outline" class="period-field">
+        <mat-label>Mes</mat-label>
+        <input
+          matInput
+          type="month"
+          [ngModel]="selectedPeriod()"
+          (ngModelChange)="selectedPeriod.set($event)"
+        />
+      </mat-form-field>
+
+      <a mat-flat-button routerLink="/app/movimientos">
+        <mat-icon>swap_horiz</mat-icon>
+        <span>Ir a movimientos</span>
+      </a>
+    </div>
+  </header>
+
+  @if (transactionService.loading() || budgetService.loading()) {
+    <mat-card class="card-surface loading-box">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span>Cargando resumen...</span>
+    </mat-card>
+  } @else {
+    <div class="kpi-grid">
+      <mat-card class="card-surface kpi-card">
+        <span class="kpi-label">Ingresos del mes</span>
+        <strong class="kpi-value text-income">{{ formatDOP(summary().totalIncome) }}</strong>
+      </mat-card>
+
+      <mat-card class="card-surface kpi-card">
+        <span class="kpi-label">Gastos del mes</span>
+        <strong class="kpi-value text-expense">{{ formatDOP(summary().totalExpense) }}</strong>
+      </mat-card>
+
+      <mat-card class="card-surface kpi-card">
+        <span class="kpi-label">Saldo del período</span>
+        <strong
+          class="kpi-value"
+          [class.text-income]="summary().balance >= 0"
+          [class.text-expense]="summary().balance < 0"
+        >
+          {{ formatDOP(summary().balance) }}
+        </strong>
+      </mat-card>
+    </div>
+
+    <div class="dashboard-grid">
+      <mat-card class="card-surface panel-card">
+        <h2 class="panel-title">Gastos por categoría</h2>
+
+        @if (expenseBreakdown().length === 0) {
+          <p class="empty-state">No hay gastos registrados en este mes.</p>
+        } @else {
+          <div class="breakdown-list">
+            @for (item of expenseBreakdown(); track item.name) {
+              <div class="breakdown-item">
+                <div class="breakdown-header">
+                  <span>{{ item.name }}</span>
+                  <strong>{{ formatDOP(item.amount) }} ({{ item.percentage }}%)</strong>
+                </div>
+                <mat-progress-bar mode="determinate" [value]="item.percentage"></mat-progress-bar>
+              </div>
+            }
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="card-surface panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Estado de presupuestos</h2>
+          <a mat-button routerLink="/app/presupuestos">Ver todos</a>
+        </div>
+
+        @if (budgetAlerts().length === 0) {
+          <p class="empty-state">No hay presupuestos configurados para este mes.</p>
+        } @else {
+          <div class="breakdown-list">
+            @for (item of budgetAlerts(); track item.budget.id) {
+              <div class="breakdown-item">
+                <div class="breakdown-header">
+                  <span>{{ item.budget.category?.name ?? 'Categoría' }}</span>
+                  <strong
+                    [class.text-warning]="item.status === 'warning'"
+                    [class.text-expense]="item.status === 'exceeded'"
+                  >
+                    {{ item.percentage }}% ({{ formatDOP(item.spent) }} /
+                    {{ formatDOP(item.budget.limit_amount) }})
+                  </strong>
+                </div>
+                <mat-progress-bar
+                  mode="determinate"
+                  [value]="item.percentage > 100 ? 100 : item.percentage"
+                ></mat-progress-bar>
+              </div>
+            }
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <mat-card class="card-surface panel-card recent-card">
+      <div class="panel-header">
+        <h2 class="panel-title">Movimientos recientes del mes</h2>
+        <a mat-button routerLink="/app/movimientos">Ver historial</a>
+      </div>
+
+      @if (recentTransactions().length === 0) {
+        <p class="empty-state">No hay movimientos registrados en este mes.</p>
+      } @else {
+        <div class="recent-list">
+          @for (tx of recentTransactions(); track tx.id) {
+            <div class="recent-row">
+              <div>
+                <div class="recent-cat">{{ tx.category?.name ?? 'Sin categoría' }}</div>
+                <div class="recent-meta">
+                  {{ tx.transaction_date }}
+                  @if (tx.description) {
+                    • {{ tx.description }}
+                  }
+                </div>
+              </div>
+              <strong [class.text-income]="tx.type === 'income'" [class.text-expense]="tx.type === 'expense'">
+                {{ tx.type === 'income' ? '+' : '-' }}{{ formatDOP(tx.amount) }}
+              </strong>
+            </div>
+          }
+        </div>
+      }
+    </mat-card>
+  }
+</section>

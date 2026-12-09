@@ -1,0 +1,93 @@
+<section>
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Presupuestos mensuales</h1>
+      <p class="page-subtitle">
+        Controla el consumo de {{ formatPeriodLabel(selectedPeriod()) }} en RD$
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <mat-form-field appearance="outline" class="period-field">
+        <mat-label>Período</mat-label>
+        <input
+          matInput
+          type="month"
+          [ngModel]="selectedPeriod()"
+          (ngModelChange)="selectedPeriod.set($event)"
+        />
+      </mat-form-field>
+
+      <button mat-flat-button type="button" (click)="openCreateBudget()">
+        <mat-icon>add</mat-icon>
+        <span>Nuevo presupuesto</span>
+      </button>
+    </div>
+  </header>
+
+  @if (budgetService.error()) {
+    <div class="error-banner" role="alert">{{ budgetService.error() }}</div>
+  }
+
+  @if (budgetService.loading()) {
+    <mat-card class="card-surface loading-box">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span>Cargando presupuestos...</span>
+    </mat-card>
+  } @else if (periodProgress().length === 0) {
+    <mat-card class="card-surface empty-state">
+      <p>No tienes presupuestos configurados para {{ formatPeriodLabel(selectedPeriod()) }}.</p>
+    </mat-card>
+  } @else {
+    <div class="budgets-grid">
+      @for (item of periodProgress(); track item.budget.id) {
+        <mat-card class="card-surface budget-card">
+          <div class="budget-top">
+            <div>
+              <h2 class="budget-category">{{ item.budget.category?.name ?? 'Categoría' }}</h2>
+              <span class="budget-limit">Límite: {{ formatDOP(item.budget.limit_amount) }}</span>
+            </div>
+
+            <button
+              mat-icon-button
+              type="button"
+              (click)="confirmDeleteBudget(item.budget)"
+              aria-label="Eliminar presupuesto"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+
+          <mat-progress-bar
+            mode="determinate"
+            [value]="item.percentage > 100 ? 100 : item.percentage"
+            [class.bar-warning]="item.status === 'warning'"
+            [class.bar-exceeded]="item.status === 'exceeded'"
+          ></mat-progress-bar>
+
+          <div class="budget-stats">
+            <span>Gastado: <strong>{{ formatDOP(item.spent) }}</strong></span>
+            <span>
+              Disponible:
+              <strong [class.text-expense]="item.remaining < 0">
+                {{ formatDOP(item.remaining) }}
+              </strong>
+            </span>
+          </div>
+
+          @if (item.status === 'exceeded') {
+            <div class="alert-chip exceeded" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>Presupuesto alcanzado o superado ({{ item.percentage }}%)</span>
+            </div>
+          } @else if (item.status === 'warning') {
+            <div class="alert-chip warning" role="status">
+              <mat-icon aria-hidden="true">warning</mat-icon>
+              <span>Has consumido el {{ item.percentage }}% de tu presupuesto</span>
+            </div>
+          }
+        </mat-card>
+      }
+    </div>
+  }
+</section>

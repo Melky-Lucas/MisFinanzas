@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+
+<mat-dialog-content>
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="form" class="dialog-form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nombre de la categoría</mat-label>
+      <input matInput formControlName="name" placeholder="Ej. Salud, Educación, Bonos..." />
+      @if (
+        (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) &&
+        form.controls.name.touched
+      ) {
+        <mat-error>El nombre no puede estar vacío.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="type">
+        <mat-option value="expense">Gasto</mat-option>
+        <mat-option value="income">Ingreso</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+  <button mat-flat-button type="button" (click)="save()" [disabled]="saving()">
+    {{ saving() ? 'Guardando...' : 'Guardar' }}
+  </button>
+</mat-dialog-actions>
