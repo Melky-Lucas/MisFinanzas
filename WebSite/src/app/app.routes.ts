@@ -30,6 +30,14 @@ export const routes: Routes = [
           import('./components/home/home-component').then((m) => m.HomeComponent),
         title: 'Resumen mensual | Mis Finanzas',
       },
+      {
+        path: 'movimientos',
+        loadComponent: () =>
+          import('./features/transactions/transactions.component').then(
+            (m) => m.TransactionsComponent
+          ),
+        title: 'Movimientos | Mis Finanzas',
+      },
     ],
   },
   { path: '**', redirectTo: 'login' },

@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>
+  @if (isEdit) {
+    Editar {{ activeType() === 'expense' ? 'gasto' : 'ingreso' }}
+  } @else {
+    Registrar {{ activeType() === 'expense' ? 'gasto' : 'ingreso' }}
+  }
+</h2>
+
+<mat-dialog-content>
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="form" class="dialog-form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Monto (RD$)</mat-label>
+      <input matInput type="number" step="0.01" min="0.01" formControlName="amount" placeholder="0.00" />
+      @if (form.controls.amount.hasError('required') && form.controls.amount.touched) {
+        <mat-error>El monto es obligatorio.</mat-error>
+      } @else if (form.controls.amount.hasError('min') && form.controls.amount.touched) {
+        <mat-error>El monto debe ser mayor que cero.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Categoría</mat-label>
+      <mat-select formControlName="category_id">
+        @for (category of filteredCategories(); track category.id) {
+          <mat-option [value]="category.id">{{ category.name }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.category_id.hasError('required') && form.controls.category_id.touched) {
+        <mat-error>Selecciona una categoría.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Fecha</mat-label>
+      <input matInput type="date" formControlName="transaction_date" />
+      @if (form.controls.transaction_date.hasError('required') && form.controls.transaction_date.touched) {
+        <mat-error>La fecha es obligatoria.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Descripción (opcional)</mat-label>
+      <input matInput formControlName="description" placeholder="Ej. Supermercado, pago mensual..." />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+  <button mat-flat-button type="button" (click)="save()" [disabled]="saving()">
+    {{ saving() ? 'Guardando...' : 'Guardar' }}
+  </button>
+</mat-dialog-actions>
