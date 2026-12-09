@@ -1,37 +1,21 @@
-import { Service } from '@angular/core';
+import { inject, PLATFORM_ID, Service } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../enviroments/enviroment.prod';
 
 @Service()
 export class SupabaseService {
-  private supabase: SupabaseClient;
+  private readonly platformId = inject(PLATFORM_ID);
+  readonly client: SupabaseClient;
 
   constructor() {
-    this.supabase = createClient(
-      environment.supabaseUrl,
-      environment.supabaseKey
-    );
-  }
-
-  // Ejemplo: leer filas de una tabla
-  getItems(table: string) {
-    return this.supabase.from(table).select('*');
-  }
-
-  // Ejemplo: insertar un registro
-  addItem(table: string, payload: Record<string, unknown>) {
-    return this.supabase.from(table).insert(payload);
-  }
-
-  // Ejemplo: iniciar sesión con correo (Magic Link / OTP)
-  signInWithEmail(email: string) {
-    return this.supabase.auth.signInWithOtp({ email });
-  }
-
-  // Escuchar cambios de sesión
-  onAuthStateChange(
-    callback: Parameters<SupabaseClient['auth']['onAuthStateChange']>[0]
-  ) {
-    return this.supabase.auth.onAuthStateChange(callback);
+    const isBrowser = isPlatformBrowser(this.platformId);
+    this.client = createClient(environment.supabaseUrl, environment.supabaseKey, {
+      auth: {
+        persistSession: isBrowser,
+        autoRefreshToken: isBrowser,
+        detectSessionInUrl: isBrowser,
+      },
+    });
   }
 }

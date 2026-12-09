@@ -1,25 +1,7 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { SupabaseService } from '../../services/supabase';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-home',
-  standalone: true,
-  template: `<button (click)="login()">Enviar enlace de acceso</button>`,
+  template: `<p>Panel en construcción</p>`,
 })
-export class HomeComponent implements OnInit {
-  private supabaseService = inject(SupabaseService);
-
-  async ngOnInit() {
-    const { data, error } = await this.supabaseService.getItems('profiles');
-    if (!error) {
-      console.log(data);
-    }
-  }
-
-  async login() {
-    const { error } = await this.supabaseService.signInWithEmail('correo@ejemplo.com');
-    if (error) {
-      console.error(error.message);
-    }
-  }
-}
+export class HomeComponent {}
