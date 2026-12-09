@@ -18,11 +18,19 @@ export const routes: Routes = [
     title: 'Registro | Mis Finanzas',
   },
   {
-    path: 'app/resumen',
+    path: 'app',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./components/home/home-component').then((m) => m.HomeComponent),
-    title: 'Resumen | Mis Finanzas',
+      import('./features/layout/shell/shell.component').then((m) => m.ShellComponent),
+    children: [
+      { path: '', redirectTo: 'resumen', pathMatch: 'full' },
+      {
+        path: 'resumen',
+        loadComponent: () =>
+          import('./components/home/home-component').then((m) => m.HomeComponent),
+        title: 'Resumen mensual | Mis Finanzas',
+      },
+    ],
   },
   { path: '**', redirectTo: 'login' },
 ];
