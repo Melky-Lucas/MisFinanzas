@@ -1,0 +1,7 @@
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: min(380px, 78vw);
+  padding-top: 0.35rem;
+}
